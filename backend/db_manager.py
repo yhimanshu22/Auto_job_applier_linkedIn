@@ -1021,4 +1021,14 @@ class DatabaseManager:
         pass
 
 # Singleton instance
-db = DatabaseManager()
+_force_local = bool(os.getenv("LINKDAPPLY_USER_DATA")) and os.getenv("LINKDAPPLY_USE_REMOTE_DB") != "1"
+_mongo_uri = None if _force_local else (
+    os.getenv("MONGODB_URI")
+    or (os.getenv("DATABASE_URL") if (os.getenv("DATABASE_URL") or "").startswith("mongodb") else None)
+)
+if _mongo_uri:
+    from mongo_manager import MongoDatabaseManager
+
+    db = MongoDatabaseManager(_mongo_uri, db_name=os.getenv("MONGODB_DB_NAME"))
+else:
+    db = DatabaseManager()
